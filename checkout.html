@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | Glitzy Flower</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Prompt:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --gold:#f4a7c1;
+    --pink1:#ffe6f0;
+    --pink2:#fff5fa;
+    --pink3:#ffd1e3;
+    --text:#5a4a50;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:'Prompt',sans-serif;
+    background:linear-gradient(135deg,var(--pink1),var(--pink2),var(--pink3));
+    color:var(--text);
+    padding:40px 20px;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+    background:white;
+    padding:40px;
+    border-radius:28px;
+    box-shadow:0 30px 60px rgba(244,167,193,.35);
+}
+
+h1{
+    text-align:center;
+    font-family:'Playfair Display',serif;
+    color:var(--gold);
+    margin-bottom:25px;
+}
+
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+    font-size:14px;
+}
+
+.total{
+    text-align:right;
+    margin:20px 0;
+    font-weight:bold;
+    font-size:16px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:12px;
+    border-radius:12px;
+    border:1px solid #eee;
+}
+
+.qr{
+    text-align:center;
+    margin:25px 0;
+}
+
+.qr img{
+    width:200px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:30px;
+    background:linear-gradient(45deg,#f4a7c1,#ffd6e8);
+    color:white;
+    font-size:14px;
+    cursor:pointer;
+    margin-top:10px;
+}
+button.secondary{
+    background:#ccc;
+    color:#333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Checkout</h1>
+
+    <div id="cartItems"></div>
+
+    <div class="total">
+        Total: ฿<span id="total">0</span>
+    </div>
+
+    <input placeholder="ชื่อผู้รับ" id="name">
+    <input placeholder="ที่อยู่" id="address">
+    <input placeholder="เบอร์โทร" id="phone">
+
+    <div class="qr">
+        <h3>Scan to Pay</h3>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=GlitzyFlower">
+        <p>สแกน QR เพื่อชำระเงิน (จำลอง)</p>
+    </div>
+
+    <button onclick="pay()">ยืนยันการชำระเงิน</button>
+    <button class="secondary" onclick="goBack()">กลับหน้าหลัก</button>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function render(){
+    const cartBox = document.getElementById("cartItems");
+    const totalBox = document.getElementById("total");
+
+    cartBox.innerHTML = "";
+
+    let total = 0;
+
+    cart.forEach(item=>{
+        total += item.price;
+        cartBox.innerHTML += `
+        <div class="cart-item">
+            <span>${item.name}</span>
+            <span>฿${item.price.toLocaleString()}</span>
+        </div>`;
+    });
+
+    totalBox.innerText = total.toLocaleString();
+}
+
+function pay(){
+    if(cart.length === 0){
+        alert("ไม่มีสินค้าในตะกร้า");
+        return;
+    }
+
+    alert("ชำระเงินสำเร็จ (ระบบจำลอง)");
+
+    localStorage.removeItem("cart");
+
+    window.location.href = "index.html";
+}
+
+function goBack(){
+    window.location.href = "index.html";
+}
+
+render();
+</script>
+
+</body>
+</html>

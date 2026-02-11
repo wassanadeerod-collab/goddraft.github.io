@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop | Glitzy Flower</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Prompt:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --gold:#f4a7c1;
+    --text:#5a4a50;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:'Prompt',sans-serif;
+    background:white;
+    color:var(--text);
+}
+
+/* NAV */
+nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 8%;
+    background:white;
+    box-shadow:0 5px 20px rgba(0,0,0,.05);
+}
+.logo{
+    font-size:22px;
+    color:var(--gold);
+    letter-spacing:2px;
+}
+nav a{
+    text-decoration:none;
+    color:#666;
+}
+
+/* TITLE */
+.title{
+    text-align:center;
+    padding:80px 20px 40px;
+}
+.title h1{
+    font-family:'Playfair Display',serif;
+    font-size:50px;
+    color:var(--gold);
+}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:40px;
+    padding:0 8% 100px;
+}
+
+/* CARD */
+.card{
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,.08);
+    transition:.3s;
+}
+.card:hover{
+    transform:translateY(-8px);
+}
+
+.card img{
+    width:100%;
+    height:280px;
+    object-fit:cover;
+}
+
+.card h3{
+    margin:18px 0 6px;
+    font-family:'Playfair Display',serif;
+}
+
+.price{
+    color:var(--gold);
+    margin-bottom:15px;
+    font-weight:500;
+}
+
+.btn{
+    padding:10px 30px;
+    border:none;
+    border-radius:30px;
+    background:linear-gradient(45deg,#f4a7c1,#ffd6e8);
+    color:white;
+    cursor:pointer;
+    box-shadow:0 8px 25px rgba(244,167,193,.35);
+    margin-bottom:25px;
+}
+
+/* CART */
+.cart-btn{
+    position:fixed;
+    top:25px;
+    right:25px;
+    background:linear-gradient(45deg,#f4a7c1,#ffd6e8);
+    color:white;
+    padding:14px 18px;
+    border-radius:30px;
+    cursor:pointer;
+    box-shadow:0 10px 30px rgba(244,167,193,.4);
+    z-index:999;
+}
+
+.cart-panel{
+    position:fixed;
+    top:90px;
+    right:25px;
+    width:340px;
+    background:white;
+    border-radius:20px;
+    box-shadow:0 25px 50px rgba(0,0,0,.15);
+    padding:25px;
+    display:none;
+}
+
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+    font-size:14px;
+}
+
+.cart-total{
+    margin-top:15px;
+    font-weight:bold;
+    text-align:right;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">GLITZY FLOWER</div>
+  <a href="index.html">← Back to Home</a>
+</nav>
+
+
+<section class="title">
+  <h1>Luxury Collection</h1>
+</section>
+
+<div class="grid" id="grid"></div>
+
+<div class="cart-btn" onclick="toggleCart()">
+🛒 <span id="count">0</span>
+</div>
+
+<div class="cart-panel" id="cart">
+  <h3 style="text-align:center;color:var(--gold)">Your Bouquet</h3>
+  <div id="items"></div>
+  <div class="cart-total">Total: ฿<span id="total">0</span></div>
+  <div style="text-align:center;margin-top:20px">
+    <button class="btn" onclick="goCheckout()">Checkout</button>
+  </div>
+</div>
+
+<script>
+
+const products = [
+  { 
+    name:"Rose Charm", 
+    price:1900, 
+    img:"https://i.pinimg.com/1200x/da/d9/97/dad9971a7e8ffe3a826df5843c1fd39f.jpg"
+  },
+  { 
+    name:"Pink Whisper", 
+    price:1900, 
+    img:"https://i.pinimg.com/736x/18/20/d0/1820d0c974417b5dd8b17138fb5a9d48.jpg"
+  },
+  { 
+    name:"Pearl Bloom", 
+    price:1900, 
+    img:"https://i.pinimg.com/736x/ee/d4/70/eed470f0edc3ff51f2561aedaf327251.jpg"
+  },
+  { 
+    name:"Sweet Sakura", 
+    price:1900, 
+    img:"https://i.pinimg.com/1200x/5a/2d/f3/5a2df3c2d4f2158df8c0e64f9d3617e6.jpg"
+  },
+  { 
+    name:"Blush Love", 
+    price:1900, 
+    img:"https://i.pinimg.com/736x/ff/1c/5e/ff1c5ec19fb644f02aa0ba2cdd8e0a35.jpg"
+  },
+
+  { 
+    name:"Elegant Lily", 
+    price:1300, 
+    img:"https://i.pinimg.com/1200x/32/02/88/320288fb9e9e16f0041915aa030c3359.jpg"
+  },
+  { 
+    name:"Soft Peony", 
+    price:1300, 
+    img:"https://i.pinimg.com/736x/2b/ce/ac/2bceac32bcf15cbf523e104b113cb318.jpg"
+  },
+  { 
+    name:"Crystal Rose", 
+    price:1300, 
+    img:"https://i.pinimg.com/736x/8c/61/74/8c61744a2c391ba405e6f93337c3e870.jpg"
+  },
+  { 
+    name:"Velvet Bloom", 
+    price:1300, 
+    img:"https://img.kwcdn.com/product/fancy/bcc5f2d9-418a-47e3-b380-dfc390dfc0be.jpg?imageView2/2/w/800/q/70/format/avif"
+  },
+  { 
+    name:"Baby Pink", 
+    price:1590, 
+    img:"https://i.pinimg.com/1200x/ac/11/84/ac1184416f00e2f12a3594eded58b165.jpg"
+  },
+
+  { 
+    name:"Romantic Touch", 
+    price:1590, 
+    img:"https://down-th.img.susercontent.com/file/sg-11134201-824is-me5bvwqi4lj867.webp"
+  },
+  { 
+    name:"Pure Heart", 
+    price:1590, 
+    img:"https://down-th.img.susercontent.com/file/sg-11134201-824jg-me5bvw2yvrpef9.webp"
+  },
+  { 
+    name:"Grace Blossom", 
+    price:1590, 
+    img:"https://i.pinimg.com/736x/48/8b/58/488b58954650637ebfc6f0bb0075873c.jpg"
+  },
+  { 
+    name:"Dream Flower", 
+    price:1590, 
+    img:"https://i.pinimg.com/736x/16/38/2b/16382b65fc5b1e99709f2bf649ac2053.jpg"
+  },
+  { 
+    name:"Luxury Mix", 
+    price:1590, 
+    img:"https://i.pinimg.com/736x/67/40/89/674089dee132e4564eb4c01202c88314.jpg"
+  }
+];
+
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+const grid = document.getElementById("grid");
+
+products.forEach(p=>{
+  grid.innerHTML += `
+  <div class="card">
+    <img src="${p.img}">
+    <h3>${p.name}</h3>
+    <div class="price">฿${p.price.toLocaleString()}</div>
+    <button class="btn" onclick="addToCart('${p.name}',${p.price})">Add to Cart</button>
+  </div>`;
+});
+
+function save(){
+  localStorage.setItem("cart",JSON.stringify(cart));
+}
+
+function addToCart(n,p){
+  cart.push({name:n,price:p});
+  save();
+  render();
+}
+
+function render(){
+  document.getElementById("count").innerText=cart.length;
+  document.getElementById("total").innerText=
+    cart.reduce((s,i)=>s+i.price,0).toLocaleString();
+  document.getElementById("items").innerHTML=
+    cart.map(i=>`<div class="cart-item"><span>${i.name}</span><span>฿${i.price}</span></div>`).join("");
+}
+render();
+
+function toggleCart(){
+  const c=document.getElementById("cart");
+  c.style.display=c.style.display==="block"?"none":"block";
+}
+
+function goCheckout(){
+  if(cart.length===0){
+    alert("กรุณาเลือกสินค้าก่อน");
+    return;
+  }
+  window.location.href="checkout.html";
+}
+
+</script>
+
+</body>
+</html>
